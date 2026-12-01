@@ -33,7 +33,7 @@ func main() {
 	answer := top3[0] * top3[1] * top3[2]
 	fmt.Printf("Multiplication of top 3 IDs: %v\n", answer)
 
-	bottom3 := bottom3Ids(input)
+	bottom3 := bottom3Ids(top3)
 	fmt.Printf("Bottom 3 IDs: %v\n", bottom3)
 	answerBottom := bottom3[0] * bottom3[1] * bottom3[2]
 	fmt.Printf("Multiplication of bottom 3 IDs: %v\n", answerBottom)
