@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -24,7 +23,7 @@ import (
 	Step 3: sum distinct values
 */
 
-var testInput = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+// var testInput = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
 func main() {
 	data, err := os.ReadFile("input.txt")
@@ -48,23 +47,7 @@ func part1(input string) int {
 	for _, line := range perms {
 		result := 0
 		for _, action := range line {
-			switch {
-			case action == "oct":
-				result = toOctet(result)
-			case action == "bksp":
-				result = backspace(result)
-			case strings.Contains(action, "->"):
-				a, b, _ := strings.Cut(action, "->")
-				result, _ = strconv.Atoi(replaceAwithB(strconv.Itoa(result), a, b))
-			case strings.HasPrefix(action, "*"):
-				val, _ := strconv.Atoi(action[1:])
-				result = mutliplyValue(result, val)
-			case strings.HasPrefix(action, "/"):
-				val, _ := strconv.Atoi(action[1:])
-				result = divideValue(result, val)
-			default: // plain number
-				result = appendValue(result, action)
-			}
+			result = apply(result, action)
 		}
 
 		if !seen[result] {
@@ -131,27 +114,6 @@ func canApply(n int, action string) bool {
 	}
 }
 
-func apply(n int, action string) int {
-	switch {
-	case action == "oct":
-		return toOctet(n)
-	case action == "bksp":
-		return backspace(n)
-	case strings.Contains(action, "->"):
-		a, b, _ := strings.Cut(action, "->")
-		result, _ := strconv.Atoi(replaceAwithB(strconv.Itoa(n), a, b))
-		return result
-	case strings.HasPrefix(action, "*"):
-		val, _ := strconv.Atoi(action[1:])
-		return mutliplyValue(n, val)
-	case strings.HasPrefix(action, "/"):
-		val, _ := strconv.Atoi(action[1:])
-		return divideValue(n, val)
-	default: // plain number
-		return appendValue(n, action)
-	}
-}
-
 // ---- Helpers ----
 func inputToActions(input string) []string {
 	removeBrackets := strings.NewReplacer("[", "", "]", "")
@@ -176,45 +138,29 @@ func permutationsOf3(actions []string) [][]string {
 	return result
 }
 
-// ---- Calculator actions ----
-func appendValue(x int, value string) int {
-	result, err := strconv.Atoi(strconv.Itoa(x) + value)
+// ---- Calculator Actions ----
+func apply(n int, action string) int {
+	switch {
+	case action == "oct":
+		return mustAtoi(strconv.FormatInt(int64(n), 8))
+	case action == "bksp":
+		return n / 10
+	case strings.Contains(action, "->"):
+		a, b, _ := strings.Cut(action, "->")
+		return mustAtoi(strings.ReplaceAll(strconv.Itoa(n), a, b))
+	case strings.HasPrefix(action, "*"):
+		return n * mustAtoi(action[1:])
+	case strings.HasPrefix(action, "/"):
+		return n / mustAtoi(action[1:])
+	default: // plain number
+		return mustAtoi(strconv.Itoa(n) + action)
+	}
+}
+
+func mustAtoi(s string) int {
+	n, err := strconv.Atoi(s)
 	if err != nil {
 		panic(err)
 	}
-	return result
-}
-
-func mutliplyValue(x int, value int) int {
-	return x * value
-}
-
-func divideValue(x int, value int) int {
-	return int(math.Floor(float64(x) / float64(value)))
-}
-
-func replaceAwithB(s string, a string, b string) string {
-	return strings.ReplaceAll(s, a, b)
-}
-
-func toOctet(x int) int {
-	result, err := strconv.Atoi(strconv.FormatInt(int64(x), 8))
-	if err != nil {
-		panic(err)
-	}
-	return result
-}
-
-func backspace(x int) int {
-	sX := strconv.Itoa(x)
-	if len(sX) == 1 {
-		return 0
-	}
-
-	result, err := strconv.Atoi(sX[:len(sX)-1])
-	if err != nil {
-		panic(err)
-	}
-
-	return result
+	return n
 }
